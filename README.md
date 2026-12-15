@@ -1,149 +1,301 @@
-# SteadyKit
+<div align="center">
+  <h1>SteadyKit</h1>
+  <p><strong>Less Code. More Productivity.</strong></p>
+  <p>A lightweight, modular JavaScript utility toolkit for modern browsers and Node.js.</p>
+  <p>
+    <img alt="Pre-release" src="https://img.shields.io/badge/status-pre--release-orange" />
+    <img alt="Node.js 18 or newer" src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=white" />
+    <img alt="ESM and CommonJS" src="https://img.shields.io/badge/modules-ESM%20%2B%20CommonJS-blue" />
+    <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green" />
+    <img alt="No runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-none-brightgreen" />
+  </p>
+</div>
 
-**Less Code. More Productivity.**
+---
 
-SteadyKit is a lightweight, modular JavaScript utility toolkit for modern browsers and Node.js. It provides practical helpers for arrays, objects, strings, numbers, asynchronous workflows, validation, browser APIs, and Node.js file operations.
+> **Project status:** SteadyKit is currently in early development (`0.1.0`). Its API may change before the first stable release. Review the behavior notes and test it in your target environment before using it in production.
 
-> Current status: early development (`0.1.0`). Review the API and test it in your environment before adopting it in production.
+## Table of contents
+
+- [Why SteadyKit?](#why-steadykit)
+- [Features](#features)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Module imports](#module-imports)
+- [API overview](#api-overview)
+- [Behavior and compatibility notes](#behavior-and-compatibility-notes)
+- [TypeScript](#typescript)
+- [Development](#development)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Why SteadyKit?
+
+JavaScript projects often repeat the same small operations: grouping records, normalizing text, retrying asynchronous work, validating values, and handling environment-specific APIs. SteadyKit collects these everyday helpers behind a consistent, modular API.
+
+The goal is to keep common tasks readable without adding a large runtime dependency to your application.
 
 ## Features
 
-- ESM and CommonJS entry points
-- Browser-safe core entry point
-- Separate `./browser` and `./node` subpaths
-- No runtime dependencies
-- TypeScript declaration files included
-- Tree-shakeable modules and `sideEffects: false`
-- Tests powered by Node.js' built-in test runner
+- **47 focused utilities** across eight modules.
+- **Browser and Node.js support**, with environment-specific helpers kept in separate entry points.
+- **ES modules and CommonJS** entry points.
+- **TypeScript declarations** included in the package.
+- **No runtime dependencies.**
+- **Modular imports** so applications can import only the functionality they need.
+- **Automated tests** using Node.js' built-in test runner.
 
-## Install
+## Installation
+
+SteadyKit is being prepared for its first npm publication. Once the package is published, install it with:
 
 ```bash
 npm install steady-kit
 ```
 
+Until then, do not assume that `steady-kit` is available from the public npm registry. You can clone the GitHub repository and work with the source locally during development.
+
 ## Quick start
 
+### ESM
+
 ```js
-import { chunk, uniqueBy, retry, slugify } from 'steady-kit';
+import { chunk, uniqueBy, slugify } from 'steady-kit';
 
 const pages = chunk([1, 2, 3, 4, 5], 2);
-const users = uniqueBy([
-  { id: 1, name: 'Ada' },
-  { id: 1, name: 'Ada Lovelace' },
-  { id: 2, name: 'Grace' }
-], user => user.id);
+// [[1, 2], [3, 4], [5]]
+
+const users = uniqueBy(
+  [
+    { id: 1, name: 'Ada' },
+    { id: 1, name: 'Ada Lovelace' },
+    { id: 2, name: 'Grace' }
+  ],
+  'id'
+);
+// [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]
 
 const slug = slugify('A Practical JavaScript Toolkit');
-
-const response = await retry(
-  ({ signal }) => fetch('https://example.com/api', { signal }),
-  { retries: 2, delay: 250, backoff: 2 }
-);
+// 'a-practical-javascript-toolkit'
 ```
 
-## Modules
-
-Import from the root for environment-independent helpers:
-
-```js
-import { chunk, groupBy } from 'steady-kit';
-```
-
-Or import only the module you need:
-
-```js
-import { chunk } from 'steady-kit/array';
-import { debounce } from 'steady-kit/async';
-```
-
-Browser-only helpers:
-
-```js
-import { copyText, getStorage, getQueryParams } from 'steady-kit/browser';
-```
-
-Node.js-only helpers:
-
-```js
-import { readJSON, writeJSON, ensureDirectory } from 'steady-kit/node';
-```
-
-CommonJS is supported too:
+### CommonJS
 
 ```js
 const { chunk, slugify } = require('steady-kit');
+
+console.log(chunk([1, 2, 3, 4, 5], 2));
+console.log(slugify('Hello, SteadyKit!'));
 ```
+
+## Module imports
+
+The root entry point contains environment-independent utilities. Browser and Node.js helpers are intentionally exposed through separate subpaths.
+
+| Module | Import path | Use it for |
+| --- | --- | --- |
+| Array | `steady-kit/array` | Chunking, grouping, filtering and flattening arrays |
+| Object | `steady-kit/object` | Selecting keys, nested paths and object comparison |
+| String | `steady-kit/string` | Slugs, case conversion, truncation and HTML escaping |
+| Number | `steady-kit/number` | Numeric bounds, rounding and basic statistics |
+| Async | `steady-kit/async` | Retries, timeouts, concurrency and rate control |
+| Validation | `steady-kit/validation` | Common value and format checks |
+| Browser | `steady-kit/browser` | Clipboard, storage, downloads and URL parameters |
+| Node.js | `steady-kit/node` | File checks, JSON files and directory creation |
+
+Import only what you need:
+
+```js
+import { chunk } from 'steady-kit/array';
+import { retry, promisePool } from 'steady-kit/async';
+```
+
+### Browser utilities
+
+```js
+import { copyText, getStorage, getQueryParams } from 'steady-kit/browser';
+
+await copyText('Copied from SteadyKit');
+
+const storage = getStorage('local');
+const params = getQueryParams('?page=2&sort=latest');
+
+console.log(params.get('page')); // '2'
+```
+
+Browser helpers require the corresponding browser APIs and permissions. For example, the Clipboard API generally requires a secure context such as HTTPS.
+
+### Node.js utilities
+
+```js
+import { readJSON, writeJSON, ensureDirectory } from 'steady-kit/node';
+
+await ensureDirectory('./data');
+await writeJSON('./data/settings.json', { theme: 'dark' });
+
+const settings = await readJSON('./data/settings.json');
+console.log(settings.theme); // 'dark'
+```
+
+The `steady-kit/node` entry point uses Node.js built-in file-system modules and must not be imported into browser applications.
+
+### Asynchronous utilities
+
+```js
+import { retry, promisePool, withTimeout } from 'steady-kit/async';
+
+const response = await retry(
+  ({ signal }) => fetch('https://example.com/api', { signal }),
+  {
+    retries: 2,
+    delay: 250,
+    backoff: 2
+  }
+);
+
+const results = await promisePool(
+  [1, 2, 3, 4, 5],
+  async value => value * 2,
+  { concurrency: 2 }
+);
+
+const result = await withTimeout(
+  ({ signal }) => fetch('https://example.com/api', { signal }),
+  3000
+);
+```
+
+`withTimeout` can signal cancellation through an `AbortSignal`. The task must observe that signal for its underlying operation to stop promptly.
 
 ## API overview
 
-### Array
+The following table lists the functions currently exported by each module.
 
-`chunk`, `uniqueBy`, `groupBy`, `partition`, `shuffle`, `compact`, `flatten`
+| Module | Exports |
+| --- | --- |
+| **Array** | `chunk`, `uniqueBy`, `groupBy`, `partition`, `shuffle`, `compact`, `flatten` |
+| **Object** | `pick`, `omit`, `getPath`, `setPath`, `isPlainObject`, `deepEqual` |
+| **String** | `slugify`, `truncate`, `capitalize`, `toCamelCase`, `toKebabCase`, `normalizeWhitespace`, `escapeHTML` |
+| **Number** | `clamp`, `roundTo`, `randomInt`, `inRange`, `sum`, `average`, `median` |
+| **Async** | `sleep`, `retry`, `withTimeout`, `promisePool`, `debounce`, `throttle` |
+| **Validation** | `isEmail`, `isURL`, `isNumeric`, `isEmpty`, `isValidJSON` |
+| **Browser** | `copyText`, `getStorage`, `downloadBlob`, `getQueryParams` |
+| **Node.js** | `fileExists`, `readJSON`, `writeJSON`, `getFileSize`, `ensureDirectory` |
 
-### Object
+### A few practical examples
 
-`pick`, `omit`, `getPath`, `setPath`, `isPlainObject`, `deepEqual`
+**Group records by a property**
 
-### String
+```js
+import { groupBy } from 'steady-kit/array';
 
-`slugify`, `truncate`, `capitalize`, `toCamelCase`, `toKebabCase`, `normalizeWhitespace`, `escapeHTML`
+const people = [
+  { name: 'Ada', team: 'engineering' },
+  { name: 'Grace', team: 'engineering' },
+  { name: 'Linus', team: 'operations' }
+];
 
-### Number
+const byTeam = groupBy(people, 'team');
+```
 
-`clamp`, `roundTo`, `randomInt`, `inRange`, `sum`, `average`, `median`
+**Read a nested value safely**
 
-### Async
+```js
+import { getPath } from 'steady-kit/object';
 
-`sleep`, `retry`, `withTimeout`, `promisePool`, `debounce`, `throttle`
+const user = { profile: { contact: { email: 'ada@example.com' } } };
+const email = getPath(user, 'profile.contact.email', 'unknown@example.com');
+```
 
-### Validation
+**Limit concurrent asynchronous work**
 
-`isEmail`, `isURL`, `isNumeric`, `isEmpty`, `isValidJSON`
+```js
+import { promisePool } from 'steady-kit/async';
 
-### Browser (`steady-kit/browser`)
+const urls = ['/api/a', '/api/b', '/api/c', '/api/d'];
 
-`copyText`, `getStorage`, `downloadBlob`, `getQueryParams`
+const responses = await promisePool(
+  urls,
+  url => fetch(url),
+  { concurrency: 2 }
+);
+```
 
-### Node.js (`steady-kit/node`)
+## Behavior and compatibility notes
 
-`fileExists`, `readJSON`, `writeJSON`, `getFileSize`, `ensureDirectory`
+A few details are worth knowing before using the helpers:
 
-## Important behavior notes
+- **Array:** `uniqueBy` keeps the first item for each selected key. `groupBy` accepts a property key or selector function and returns an object with a null prototype. `shuffle` returns a new array without mutating the input. `flatten` defaults to a depth of `1`.
+- **Object:** `getPath` supports dot paths, bracket notation and path arrays; it returns the supplied fallback when a path is missing or resolves to `undefined`. `setPath` returns a new top-level object and creates new containers along the specified path; it does not mutate the input object. `deepEqual` supports common object structures, arrays, `Date`, `RegExp` and circular references; it is not intended as a universal comparator for every built-in JavaScript type.
+- **String:** `slugify` uses Unicode-aware character handling and defaults to a lowercase, hyphen-separated slug. `truncate` includes the omission string within the requested maximum length.
+- **Number:** `randomInt(min, max)` includes both endpoints. It uses `Math.random` by default and is **not suitable for security-sensitive randomness**. `average` and `median` return `NaN` for empty arrays.
+- **Async:** `retry` makes up to `retries + 1` total attempts; the `attempt` value passed to the task starts at `0`. `promisePool` preserves input order and stops scheduling new work after a worker rejects, although already-running workers may continue. `debounce` exposes `cancel()` and `flush()`; `throttle` exposes `cancel()`.
+- **Validation:** `isEmail` is a practical format check, not full RFC validation. `isURL` uses the platform `URL` parser and defaults to `http:` and `https:` protocols.
+- **Browser:** `getStorage` returns `null` when storage is unavailable or access is blocked. `copyText` requires a supported Clipboard API and the relevant browser permission/context.
+- **Node.js:** file helpers are asynchronous. `readJSON` propagates file-system and JSON parsing errors. `writeJSON` can create the parent directory when `createDirectory: true` is provided.
 
-- `chunk` requires a positive integer chunk size.
-- `uniqueBy` and `groupBy` accept either a property key or a selector function.
-- `groupBy` returns an object with a null prototype to safely support keys such as `__proto__`.
-- `shuffle` returns a new array and does not mutate the input.
-- `getPath` returns the fallback when the path cannot be resolved.
-- `setPath` creates missing plain-object containers and returns a new object; it does not mutate the input.
-- `randomInt` uses `Math.random` by default and accepts an injectable random function for deterministic tests; do not use it for security-sensitive token generation.
-- `average` and `median` return `NaN` for empty arrays.
-- `retry` passes `{ attempt, signal }` to the task. Retries use exponential backoff unless configured otherwise.
-- `withTimeout` rejects on timeout and attempts to abort the supplied operation through an `AbortSignal`.
-- `promisePool` preserves input order in its result array and stops scheduling new work after a worker rejects.
-- Browser helpers return safe failure values or throw documented errors when the relevant browser API is unavailable.
-- Node.js helpers are available only from `steady-kit/node`.
+## TypeScript
+
+TypeScript declaration files are included. Types are resolved automatically when the package is installed in a TypeScript project.
+
+```ts
+import { chunk, uniqueBy } from 'steady-kit';
+
+const pages: number[][] = chunk([1, 2, 3, 4], 2);
+const uniqueUsers = uniqueBy(
+  [{ id: 1 }, { id: 1 }, { id: 2 }],
+  'id'
+);
+```
+
+Environment-specific types are available through the matching subpaths:
+
+```ts
+import { getStorage } from 'steady-kit/browser';
+import { readJSON } from 'steady-kit/node';
+```
+
+## Compatibility
+
+- **Node.js:** version 18 or newer.
+- **Browsers:** modern browsers that support ES modules and the native APIs used by the selected helpers.
+- **Module formats:** ESM and CommonJS.
+
+The root entry point is designed for environment-independent helpers. Import `steady-kit/browser` only in browser code and `steady-kit/node` only in Node.js code.
 
 ## Development
 
+Clone the repository and install its development dependencies:
+
 ```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/steady-kit.git
+cd steady-kit
 npm install
-npm test
-npm run build
-npm run release:check
 ```
 
-## Publishing checklist
+Run the available scripts:
 
-1. Choose and verify an available npm package name.
-2. Replace `YOUR_USERNAME` in `package.json` with the GitHub account/repository details.
-3. Review the API, tests, and license.
-4. Run `npm login` and `npm pack --dry-run`.
-5. Publish with `npm publish --access public` (for an unscoped public package, `npm publish` is sufficient).
+```bash
+npm test                 # Run the test suite
+npm run test:coverage    # Run tests with Node.js coverage output
+npm run build            # Build ESM and CommonJS outputs
+npm run release:check    # Preview the npm package contents
+```
 
-Do not publish until the package name, repository metadata, and ownership details have been confirmed.
+The GitHub Actions workflow is configured to run tests and build the package on Node.js 18, 20 and 22 for pushes and pull requests targeting `main` or `master`.
+
+## Contributing
+
+Contributions, bug reports and improvement ideas are welcome.
+
+1. Open an issue to describe a bug or discuss a proposed change.
+2. Create a focused branch for your change.
+3. Add or update tests for changed behavior.
+4. Run `npm test` and `npm run build` locally.
+5. Open a pull request with a clear summary and any relevant context.
+
+Please keep changes focused and maintain compatibility across the supported Node.js versions.
 
 ## License
 
-MIT
+SteadyKit is released under the [MIT License](./LICENSE).
