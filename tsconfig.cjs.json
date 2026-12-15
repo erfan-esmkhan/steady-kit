@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": false,
+    "module": "CommonJS",
+    "target": "ES2022",
+    "rootDir": "src",
+    "outDir": "dist/cjs",
+    "sourceMap": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.js"]
+}

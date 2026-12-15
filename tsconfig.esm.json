@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": false,
+    "module": "ES2022",
+    "target": "ES2022",
+    "rootDir": "src",
+    "outDir": "dist/esm",
+    "sourceMap": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.js"]
+}
