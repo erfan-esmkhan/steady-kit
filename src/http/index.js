@@ -64,7 +64,11 @@ export function createHttpClient({
   async function request(path, options = {}) {
     const method = String(options.method ?? 'GET').toUpperCase();
     const canRetry = retryUnsafe || SAFE_METHODS.has(method);
-    const attempts = canRetry ? (options.retries ?? retries) : 0;
+    const requestedRetries = options.retries ?? retries;
+    if (!Number.isInteger(requestedRetries) || requestedRetries < 0) {
+      throw new RangeError('retries must be a non-negative integer');
+    }
+    const attempts = canRetry ? requestedRetries : 0;
     const url = joinURL(options.baseURL ?? baseURL, String(path));
     let lastError;
 
