@@ -49,7 +49,9 @@ export function createCache({ ttl = 0, maxEntries = 500, now = Date.now } = {}) 
     const task = Promise.resolve().then(loader).then(value => {
       set(key, value, options);
       return value;
-    }).finally(() => pending.delete(key));
+    }).finally(() => {
+      if (pending.get(key) === task) pending.delete(key);
+    });
     pending.set(key, task);
     return task;
   }
