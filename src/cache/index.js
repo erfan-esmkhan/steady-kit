@@ -6,6 +6,7 @@ export function createCache({ ttl = 0, maxEntries = 500, now = Date.now } = {}) 
   const pending = new Map();
   let hits = 0;
   let misses = 0;
+  let generation = 0;
 
   function read(key) {
     const entry = entries.get(key);
@@ -46,8 +47,9 @@ export function createCache({ ttl = 0, maxEntries = 500, now = Date.now } = {}) 
     if (cached.found) return Promise.resolve(cached.value);
     if (pending.has(key)) return pending.get(key);
 
+    const currentGeneration = generation;
     const task = Promise.resolve().then(loader).then(value => {
-      set(key, value, options);
+      if (currentGeneration === generation) set(key, value, options);
       return value;
     }).finally(() => {
       if (pending.get(key) === task) pending.delete(key);
@@ -57,6 +59,7 @@ export function createCache({ ttl = 0, maxEntries = 500, now = Date.now } = {}) 
   }
 
   function clear() {
+    generation += 1;
     entries.clear();
     pending.clear();
     hits = 0;
