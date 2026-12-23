@@ -37,7 +37,7 @@ The goal is to keep common tasks readable without adding a large runtime depende
 
 ## Features
 
-- **47 focused utilities** across eight modules.
+- **10 focused modules** covering everyday utilities, HTTP reliability and caching.
 - **Browser and Node.js support**, with environment-specific helpers kept in separate entry points.
 - **ES modules and CommonJS** entry points.
 - **TypeScript declarations** included in the package.
@@ -99,6 +99,8 @@ The root entry point contains environment-independent utilities. Browser and Nod
 | String | `steady-kit/string` | Slugs, case conversion, truncation and HTML escaping |
 | Number | `steady-kit/number` | Numeric bounds, rounding and basic statistics |
 | Async | `steady-kit/async` | Retries, timeouts, concurrency and rate control |
+| HTTP | `steady-kit/http` | Resilient Fetch client, timeouts, safe retries and HTTP errors |
+| Cache | `steady-kit/cache` | TTL/LRU memory cache and in-flight request de-duplication |
 | Validation | `steady-kit/validation` | Common value and format checks |
 | Browser | `steady-kit/browser` | Clipboard, storage, downloads and URL parameters |
 | Node.js | `steady-kit/node` | File checks, JSON files and directory creation |
