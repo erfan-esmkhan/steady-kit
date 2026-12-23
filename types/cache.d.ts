@@ -5,7 +5,8 @@ export interface CacheOptions {
 }
 export interface CacheStats { hits: number; misses: number; size: number; pending: number }
 export interface Cache {
-  get<T = unknown>(key: unknown, fallback?: T): unknown | T;
+  get<T = unknown>(key: unknown): T | undefined;
+  get<T>(key: unknown, fallback: T): T;
   set<T>(key: unknown, value: T, options?: { ttl?: number }): T;
   has(key: unknown): boolean;
   delete(key: unknown): boolean;
