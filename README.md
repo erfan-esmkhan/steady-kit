@@ -234,6 +234,46 @@ A few details are worth knowing before using the helpers:
 - **Browser:** `getStorage` returns `null` when storage is unavailable or access is blocked. `copyText` requires a supported Clipboard API and the relevant browser permission/context.
 - **Node.js:** file helpers are asynchronous. `readJSON` propagates file-system and JSON parsing errors. `writeJSON` can create the parent directory when `createDirectory: true` is provided.
 
+
+
+## Reliability modules
+
+SteadyKit also includes small production-minded primitives for two recurring application problems: unreliable network requests and repeated expensive work.
+
+### HTTP client
+
+```js
+import { createHttpClient } from 'steady-kit/http';
+
+const api = createHttpClient({
+  baseURL: 'https://api.example.com',
+  timeout: 5000,
+  retries: 2,
+  retryDelay: 300
+});
+
+const users = await api.get('/users');
+const created = await api.post('/users', { name: 'Ada' });
+```
+
+The client parses JSON responses, serializes plain-object request bodies, throws `HttpError` with the HTTP status and response data, and supports AbortSignal cancellation. Retries use exponential backoff and are limited to safe HTTP methods by default; opt into retrying other methods only when the server operation is idempotent. A timeout aborts the request signal, but the underlying operation must honor it to stop promptly.
+
+### TTL and LRU cache
+
+```js
+import { createCache } from 'steady-kit/cache';
+
+const cache = createCache({ ttl: 30_000, maxEntries: 200 });
+
+const settings = await cache.remember('settings', async () => {
+  const response = await fetch('/api/settings');
+  if (!response.ok) throw new Error('Could not load settings');
+  return response.json();
+});
+```
+
+The cache supports per-entry TTL, least-recently-used eviction, statistics and in-flight request de-duplication. A TTL of `0` means entries do not expire automatically. This cache is process-local and is not a replacement for a shared distributed cache.
+
 ## TypeScript
 
 TypeScript declaration files are included. Types are resolved automatically when the package is installed in a TypeScript project.
