@@ -1,7 +1,7 @@
 {
   "name": "steady-kit",
-  "version": "0.1.0",
-  "description": "A lightweight, modular JavaScript utility toolkit for browsers and Node.js.",
+  "version": "0.2.0",
+  "description": "A lightweight JavaScript reliability toolkit for APIs, caching, async workflows and everyday utilities.",
   "type": "module",
   "license": "MIT",
   "author": "SteadyKit contributors",
@@ -20,7 +20,14 @@
     "helpers",
     "browser",
     "nodejs",
-    "typescript"
+    "typescript",
+    "http-client",
+    "fetch",
+    "retry",
+    "cache",
+    "ttl",
+    "developer-tools",
+    "reliability"
   ],
   "engines": {
     "node": ">=18"
@@ -82,7 +89,17 @@
       "import": "./dist/esm/node/index.js",
       "require": "./dist/cjs/node/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./http": {
+      "types": "./types/http.d.ts",
+      "import": "./dist/esm/http/index.js",
+      "require": "./dist/cjs/http/index.js"
+    },
+    "./cache": {
+      "types": "./types/cache.d.ts",
+      "import": "./dist/esm/cache/index.js",
+      "require": "./dist/cjs/cache/index.js"
+    }
   },
   "scripts": {
     "clean": "node ./scripts/clean.js",
