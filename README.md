@@ -13,7 +13,7 @@
 
 ---
 
-> **Project status:** SteadyKit is currently in early development (`0.1.0`). Its API may change before the first stable release. Review the behavior notes and test it in your target environment before using it in production.
+> **Project status:** SteadyKit `0.2.0` is an early-development release. Its API may change before a stable `1.0.0` release. Review the behavior notes and test it in your target environment before using it in production.
 
 ## Table of contents
 
@@ -47,13 +47,15 @@ The goal is to keep common tasks readable without adding a large runtime depende
 
 ## Installation
 
-SteadyKit is being prepared for its first npm publication. Once the package is published, install it with:
+The `0.2.0` source is available on GitHub. The package is not yet published to the public npm registry, so `npm install steady-kit` will work only after the first npm release.
+
+To work with the source in the meantime:
 
 ```bash
-npm install steady-kit
+git clone https://github.com/erfan-esmkhan/steady-kit.git
+cd steady-kit
+npm install
 ```
-
-Until then, do not assume that `steady-kit` is available from the public npm registry. You can clone the GitHub repository and work with the source locally during development.
 
 ## Quick start
 
@@ -181,6 +183,8 @@ The following table lists the functions currently exported by each module.
 | **Number** | `clamp`, `roundTo`, `randomInt`, `inRange`, `sum`, `average`, `median` |
 | **Async** | `sleep`, `retry`, `withTimeout`, `promisePool`, `debounce`, `throttle` |
 | **Validation** | `isEmail`, `isURL`, `isNumeric`, `isEmpty`, `isValidJSON` |
+| **HTTP** | `createHttpClient`, `HttpError` |
+| **Cache** | `createCache` |
 | **Browser** | `copyText`, `getStorage`, `downloadBlob`, `getQueryParams` |
 | **Node.js** | `fileExists`, `readJSON`, `writeJSON`, `getFileSize`, `ensureDirectory` |
 
@@ -310,7 +314,7 @@ The root entry point is designed for environment-independent helpers. Import `st
 Clone the repository and install its development dependencies:
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/steady-kit.git
+git clone https://github.com/erfan-esmkhan/steady-kit.git
 cd steady-kit
 npm install
 ```
