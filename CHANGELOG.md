@@ -2,6 +2,17 @@
 
 All notable changes to SteadyKit are documented in this file.
 
+## [0.3.0] - Unreleased
+
+- Added `createAPI`, a unified API platform built on the existing Fetch-based HTTP client.
+- Added response contract validation with `APIContractError` and field-level validation issues.
+- Added an optional circuit breaker with closed, open, and half-open states.
+- Added bounded request telemetry with endpoint statistics, average latency, p95 latency, and recent request samples.
+- Added optional in-flight GET request de-duplication.
+- Added monitoring event hooks and metrics reset support.
+- Added TypeScript declarations and automated tests for the API platform.
+- Fixed the Windows build script to invoke the locally installed TypeScript compiler through Node.js.
+
 ## [0.2.0]
 
 - Added `createHttpClient`, a configurable Fetch-based HTTP client with JSON handling, timeouts, cancellation, and safe-method retries.
