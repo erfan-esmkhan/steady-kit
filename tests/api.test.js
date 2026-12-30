@@ -113,3 +113,25 @@ test('manual circuit reset allows requests after the breaker opens', async () =>
   assert.deepEqual(await api.get('/health'), { ok: true });
   assert.equal(api.circuitState, 'closed');
 });
+
+
+test('endpointInsights returns isolated endpoint metrics and null for unknown routes', async () => {
+  const api = createAPI({
+    fetchImpl: async () => new Response(JSON.stringify({ ok: true }), {
+      headers: { 'content-type': 'application/json' }
+    })
+  });
+  await api.get('/users');
+  await api.get('/users');
+  await api.post('/users', { name: 'Ada' });
+  assert.deepEqual(api.endpointInsights('/users'), {
+    endpoint: 'GET /users',
+    requests: 2,
+    successes: 2,
+    failures: 0,
+    successRate: 100,
+    averageLatency: api.endpointInsights('/users').averageLatency
+  });
+  assert.equal(api.endpointInsights('/missing'), null);
+  assert.equal(api.endpointInsights('/users', 'POST').requests, 1);
+});
