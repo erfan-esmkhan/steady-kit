@@ -148,6 +148,27 @@ console.table(report.recentRequests);
 
 Insights are held in memory and bounded by `monitoring.maxSamples` (default: 500). They are not sent to an external service. Use `monitoring.onEvent` to receive lifecycle events, or `api.resetInsights()` to clear collected metrics.
 
+### Health checks and circuit recovery
+
+Use `api.health()` to evaluate the current client against failure-rate, p95-latency, and circuit-breaker thresholds. The returned report includes the checks and the metrics snapshot used to calculate the result.
+
+```js
+const health = api.health({
+  maxFailureRate: 0.1,
+  maxP95Latency: 800,
+  minRequests: 5
+});
+
+if (health.status !== 'healthy') {
+  console.warn('API health needs attention', health.checks);
+}
+
+// After an operator has addressed the upstream issue:
+api.resetCircuitBreaker();
+```
+
+Health checks are local evaluations, not network probes. With fewer than `minRequests` samples, failure-rate and latency checks remain non-blocking; an open circuit breaker is always unhealthy. `resetCircuitBreaker()` manually closes the breaker and clears its consecutive-failure counter.
+
 ## Request de-duplication
 
 Enable `dedupe: true` to share an in-flight GET request when concurrent calls use the same path and headers. You can override this per request with `{ dedupe: false }`. This is an in-memory optimization for one client instance, not a persistent cache.
