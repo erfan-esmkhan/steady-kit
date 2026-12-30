@@ -76,3 +76,40 @@ test('resetInsights clears metrics without changing client behavior', async () =
   api.resetInsights();
   assert.equal(api.insights().requests, 0);
 });
+
+
+test('health report evaluates circuit, failure-rate and latency thresholds', async () => {
+  const api = createAPI({
+    fetchImpl: async () => new Response('unavailable', { status: 503 }),
+    circuitBreaker: { threshold: 3 }
+  });
+  await assert.rejects(api.get('/health'));
+  const report = api.health({ maxFailureRate: 0.5, maxP95Latency: 1000 });
+  assert.equal(report.status, 'unhealthy');
+  assert.equal(report.checks.failureRate.value, 1);
+  assert.equal(report.checks.failureRate.ok, false);
+  assert.equal(report.metrics.failures, 1);
+});
+
+test('health report treats an empty client as healthy and validates thresholds', () => {
+  const api = createAPI({ fetchImpl: async () => new Response('ok') });
+  assert.equal(api.health().status, 'healthy');
+  assert.throws(() => api.health({ maxFailureRate: 2 }), RangeError);
+  assert.throws(() => api.health({ minRequests: 0 }), RangeError);
+});
+
+test('manual circuit reset allows requests after the breaker opens', async () => {
+  let fail = true;
+  const api = createAPI({
+    fetchImpl: async () => fail
+      ? new Response('unavailable', { status: 503 })
+      : new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json' } }),
+    circuitBreaker: { threshold: 1, resetTimeout: 60000 }
+  });
+  await assert.rejects(api.get('/health'));
+  assert.equal(api.circuitState, 'open');
+  api.resetCircuitBreaker();
+  fail = false;
+  assert.deepEqual(await api.get('/health'), { ok: true });
+  assert.equal(api.circuitState, 'closed');
+});
