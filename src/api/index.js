@@ -260,9 +260,9 @@ export function createAPI(options = {}) {
     const report = insights();
     const failureRate = report.requests === 0 ? 0 : report.failures / report.requests;
     const checks = {
-      circuitBreaker: { ok: report.circuitBreaker.state !== 'open', state: report.circuitBreaker.state },
+      circuitBreaker: { ok: report.circuitBreaker.state === 'closed', state: report.circuitBreaker.state },
       failureRate: { ok: report.requests < minRequests || failureRate <= maxFailureRate, value: failureRate, threshold: maxFailureRate },
-      latency: { ok: samples.length < minRequests || report.p95Latency <= maxP95Latency, p95: report.p95Latency, threshold: maxP95Latency }
+      latency: { ok: totalRequests < minRequests || report.p95Latency <= maxP95Latency, p95: report.p95Latency, threshold: maxP95Latency }
     };
     const ok = Object.values(checks).every(check => check.ok);
     return { status: ok ? 'healthy' : 'unhealthy', checkedAt: Date.now(), checks, metrics: report };
