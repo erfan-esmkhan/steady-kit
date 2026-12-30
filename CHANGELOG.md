@@ -2,7 +2,13 @@
 
 All notable changes to SteadyKit are documented in this file.
 
-## [0.3.0] - Unreleased
+## [0.4.0] - Unreleased
+
+- Added configurable API health reports for circuit state, failure rate, and p95 latency.
+- Added manual circuit-breaker recovery through `resetCircuitBreaker()`.
+- Added TypeScript types and tests for health checks and manual recovery.
+
+## [0.3.0]
 
 - Added `createAPI`, a unified API platform built on the existing Fetch-based HTTP client.
 - Added response contract validation with `APIContractError` and field-level validation issues.
