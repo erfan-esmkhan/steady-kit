@@ -247,6 +247,36 @@ export function createAPI(options = {}) {
     failures = 0;
   }
 
+  function health({ maxFailureRate = 0.1, maxP95Latency = 1000, minRequests = 1 } = {}) {
+    if (!Number.isFinite(maxFailureRate) || maxFailureRate < 0 || maxFailureRate > 1) {
+      throw new RangeError('maxFailureRate must be between 0 and 1');
+    }
+    if (!Number.isFinite(maxP95Latency) || maxP95Latency < 0) {
+      throw new RangeError('maxP95Latency must be a non-negative number');
+    }
+    if (!Number.isInteger(minRequests) || minRequests < 1) {
+      throw new RangeError('minRequests must be a positive integer');
+    }
+    const report = insights();
+    const failureRate = report.requests === 0 ? 0 : report.failures / report.requests;
+    const checks = {
+      circuitBreaker: { ok: report.circuitBreaker.state !== 'open', state: report.circuitBreaker.state },
+      failureRate: { ok: report.requests < minRequests || failureRate <= maxFailureRate, value: failureRate, threshold: maxFailureRate },
+      latency: { ok: samples.length < minRequests || report.p95Latency <= maxP95Latency, p95: report.p95Latency, threshold: maxP95Latency }
+    };
+    const ok = Object.values(checks).every(check => check.ok);
+    return { status: ok ? 'healthy' : 'unhealthy', checkedAt: Date.now(), checks, metrics: report };
+  }
+
+  function resetCircuitBreaker() {
+    const wasOpen = breakerState !== 'closed';
+    breakerState = 'closed';
+    consecutiveFailures = 0;
+    openedAt = 0;
+    halfOpenProbe = false;
+    if (wasOpen) emit('circuit:closed', { reason: 'manual-reset' });
+  }
+
   return Object.freeze({
     request,
     get: (path, requestOptions) => request(path, { ...requestOptions, method: 'GET' }),
@@ -255,7 +285,9 @@ export function createAPI(options = {}) {
     patch: (path, body, requestOptions) => request(path, { ...requestOptions, method: 'PATCH', body }),
     delete: (path, requestOptions) => request(path, { ...requestOptions, method: 'DELETE' }),
     insights,
+    health,
     resetInsights,
+    resetCircuitBreaker,
     get circuitState() { return breakerState; }
   });
 }
