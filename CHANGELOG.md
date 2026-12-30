@@ -6,6 +6,8 @@ All notable changes to SteadyKit are documented in this file.
 
 - Added configurable API health reports for circuit state, failure rate, and p95 latency.
 - Added manual circuit-breaker recovery through `resetCircuitBreaker()`.
+- Added `endpointInsights(path, method)` for focused per-endpoint request statistics.
+- Expanded the README with API examples, module guidance, compatibility notes, and a GitHub Star support section.
 - Added TypeScript types and tests for health checks and manual recovery.
 
 ## [0.3.0]
