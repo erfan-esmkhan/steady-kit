@@ -70,6 +70,7 @@ export interface APIClient {
   patch<T = unknown>(path: string, body?: unknown, options?: APIRequestOptions): Promise<T>;
   delete<T = unknown>(path: string, options?: APIRequestOptions): Promise<T>;
   insights(): APIInsights;
+  endpointInsights(path: string, method?: string): (APIInsights['endpoints'][number] & { successRate: number }) | null;
   health(options?: APIHealthOptions): APIHealthReport;
   resetInsights(): void;
   resetCircuitBreaker(): void;
