@@ -239,6 +239,20 @@ export function createAPI(options = {}) {
     };
   }
 
+  function endpointInsights(path, method = 'GET') {
+    const key = endpointKey(method, path);
+    const item = endpointStats.get(key);
+    if (!item) return null;
+    return {
+      endpoint: item.endpoint,
+      requests: item.requests,
+      successes: item.successes,
+      failures: item.failures,
+      successRate: Number(((item.successes / item.requests) * 100).toFixed(2)),
+      averageLatency: Number((item.totalDuration / item.requests).toFixed(2))
+    };
+  }
+
   function resetInsights() {
     samples.length = 0;
     endpointStats.clear();
@@ -285,6 +299,7 @@ export function createAPI(options = {}) {
     patch: (path, body, requestOptions) => request(path, { ...requestOptions, method: 'PATCH', body }),
     delete: (path, requestOptions) => request(path, { ...requestOptions, method: 'DELETE' }),
     insights,
+    endpointInsights,
     health,
     resetInsights,
     resetCircuitBreaker,
