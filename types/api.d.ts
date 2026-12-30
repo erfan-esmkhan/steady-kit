@@ -30,6 +30,21 @@ export interface APIRequestSample {
   error: string | null;
   timestamp: number;
 }
+export interface APIHealthOptions {
+  maxFailureRate?: number;
+  maxP95Latency?: number;
+  minRequests?: number;
+}
+export interface APIHealthReport {
+  status: 'healthy' | 'unhealthy';
+  checkedAt: number;
+  checks: {
+    circuitBreaker: { ok: boolean; state: 'closed' | 'open' | 'half-open' };
+    failureRate: { ok: boolean; value: number; threshold: number };
+    latency: { ok: boolean; p95: number; threshold: number };
+  };
+  metrics: APIInsights;
+}
 export interface APIInsights {
   requests: number;
   successes: number;
@@ -55,7 +70,10 @@ export interface APIClient {
   patch<T = unknown>(path: string, body?: unknown, options?: APIRequestOptions): Promise<T>;
   delete<T = unknown>(path: string, options?: APIRequestOptions): Promise<T>;
   insights(): APIInsights;
+  endpointInsights(path: string, method?: string): (APIInsights['endpoints'][number] & { successRate: number }) | null;
+  health(options?: APIHealthOptions): APIHealthReport;
   resetInsights(): void;
+  resetCircuitBreaker(): void;
   readonly circuitState: 'closed' | 'open' | 'half-open';
 }
 export declare function createAPI(options?: APIOptions): APIClient;
